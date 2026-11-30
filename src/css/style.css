@@ -47,10 +47,38 @@
     --red-muted: #3d1c1c;
     --warning: #fbbf24;
     --warning-strong: #f59e0b;
-    --warning-muted: #452a00;
+    --warning-muted: #885805;
     --info: #60a5fa;
     --info-strong: #3b82f6;
     --info-muted: #172554;
+    color-scheme: dark;
+}
+
+:root[data-theme="autumn"] {
+    --bg: #1a140e;
+    --card: #2a1f15;
+    --translucent-surface: rgba(42, 31, 21, 0.7);
+    --text: #e8e2dc;
+    --text-muted: #a09080;
+    --muted: #c4b5a6;
+    --border-main: #5a4f45;
+    --border-darker: #3d332a;
+    --accent: #e87335;
+    --surface: #221a13;
+    --surface-lighter: #33271f;
+    --surface-darker: #1a140e;
+    --green: #8b6a3e;
+    --green-strong: #705832;
+    --green-muted: #e6d5c0;
+    --red: #c43a2e;
+    --red-strong: #a71e2a;
+    --red-muted: #f3d0c5;
+    --warning: #e87335;
+    --warning-strong: #b54722;
+    --warning-muted: #fde9d0;
+    --info: #8c5c3e;
+    --info-strong: #6b422b;
+    --info-muted: #e8d5c0;
     color-scheme: dark;
 }
 
@@ -147,6 +175,12 @@ body {
     padding: 10px;
 }
 
+header {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
 header h1 {
     font-size: 1.2rem;
     font-weight: 600;
@@ -184,6 +218,7 @@ span {
 }
 
 input[type="text"],
+input[type="number"],
 select,
 .btn {
     height: 35px;
@@ -217,7 +252,8 @@ label {
 }
 
 select,
-input[type="text"] {
+input[type="text"],
+input[type="number"] {
     width: 100%;
     padding: 8px 12px;
     background-color: var(--card);
@@ -231,6 +267,7 @@ input[type="text"] {
 
 select:hover,
 input[type="text"]:hover,
+input[type="number"]:hover,
 textarea:hover {
     background-color: var(--surface-lighter);
 }
@@ -411,7 +448,8 @@ textarea {
 }
 
 code {
-    background-color: var(--surface-darker);
+    background-color: var(--surface);
+    border: 1px solid var(--border-darker);
     border-radius: 3px;
     font-family: monospace;
     padding: 3px 10px;
@@ -660,6 +698,12 @@ hr {
     background-color: var(--info-muted);
     color: var(--info-strong);
     border: 1px solid var(--info);
+}
+
+.toast-success {
+    background-color: var(--green);
+    color: var(--text);
+    border: 1px solid var(--green-strong);
 }
 
 .toast.hidden {
