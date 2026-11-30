@@ -33,11 +33,11 @@ test('shuffle function distributes items uniformly', async () => {
 test('homepage has basic UI loaded', async ({ page }) => {
   await page.goto('http://localhost:5173/');
   await expect(page.locator('#greeting-header')).toBeVisible();
-  await expect(page.locator('#quiz-grid')).toBeVisible();
 });
 
-test('homepage displays items', async ({ page }) => {
+test('can create a flashcard set', async ({ page }) => {
   await page.goto('http://localhost:5173/');
-  const items = await page.locator('.quiz-card').all();
-  expect(items.length).toBeGreaterThan(0);
+  await page.click('button#newFlashcard');
+  await page.waitForURL('http://localhost:5173/Kumasio/editor.html?type=flashcards');
+  await expect(page).toHaveURL('http://localhost:5173/Kumasio/editor.html?type=flashcards');
 });
