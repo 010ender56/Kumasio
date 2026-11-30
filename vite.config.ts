@@ -9,6 +9,7 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       input: {
+        404: resolve(import.meta.dirname, "src/404.html"),
         home: resolve(import.meta.dirname, "src/index.html"),
         editor: resolve(import.meta.dirname, "src/editor.html"),
         quiz: resolve(import.meta.dirname, "src/quiz.html"),
