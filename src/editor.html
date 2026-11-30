@@ -3,8 +3,8 @@
     <head>
         <meta charset="UTF-8" />
         <title>Editor</title>
-        <link rel="stylesheet" href="/css/style.css" />
-        <link rel="stylesheet" href="/css/editor.css" />
+        <link rel="stylesheet" href="./css/style.css" />
+        <link rel="stylesheet" href="./css/editor.css" />
     </head>
 
     <body>
@@ -86,7 +86,7 @@
             <button class="btn" id="scroll-to-top">&UpArrow;</button>
         </div>
 
-        <script src="/js/editor.js" type="module"></script>
+        <script src="./js/editor.js" type="module"></script>
         <dialog id="export-set-dialog">
             <form class="dialog-container" method="dialog">
                 <header class="dialog-header">
@@ -113,16 +113,23 @@
                 <div id="export-options" class="hidden field-group">
                     <div class="row">
                         <label for="term-sep">Term‑Definition Separator</label>
-                        <input type="text" id="term-sep" placeholder="," />
+                        <input type="text" id="term-sep" placeholder=";" value=";" />
                     </div>
                     <div class="row" id="card-separator-row">
                         <label for="card-sep">Card Separator</label>
-                        <input type="text" id="card-sep" placeholder="," />
+                        <input type="text" id="card-sep" placeholder="," value="," />
                     </div>
+
+                    <small id="card-sep-hint">You can use <code>\n</code> to insert a new line.</small>
+                </div>
+
+                <div id="export-status" class="field-group" style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border-main);">
+                    <span id="export-status-text" class="muted-text"></span>
                 </div>
 
                 <footer class="dialog-actions">
-                    <button class="btn" id="export-download" type="button">Download</button>
+                    <button class="cta" id="export-download" type="button">Download</button>
+                    <button class="btn" id="export-copy" type="button">Copy</button>
                 </footer>
             </form>
         </dialog>

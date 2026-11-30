@@ -9,9 +9,10 @@ import {
   updateState,
   generateNavbar,
   save,
+  copy,
 } from "./lib.js";
-import { createIcons, Trash, Download } from 'lucide';
-import Papa from 'papaparse';
+import { createIcons, Trash, Download } from "lucide";
+import Papa from "papaparse";
 
 document.addEventListener("DOMContentLoaded", async () => {
   const nav = generateNavbar();
@@ -20,8 +21,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   createIcons({
     icons: {
       Trash,
-      Download
-    }
+      Download,
+    },
   });
 
   // STATE
@@ -35,7 +36,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   // DOM ELEMENTS
   const sidebar = document.querySelector(".sidebar");
   const questionListEl = document.querySelector(".question-list");
-  
+
   const addQuestionBtn = document.getElementById("add-question-btn");
   const previewQuizBtn = document.getElementById("preview-set");
   const editQuizBtn = document.getElementById("edit-set");
@@ -64,6 +65,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const termSepInput = document.getElementById("term-sep");
   const cardSepInput = document.getElementById("card-sep");
   const exportDownloadBtn = document.getElementById("export-download");
+  const exportCopyBtn = document.getElementById("export-copy");
   const exportDialogCloseBtn = document.getElementById("export-dialog-close");
 
   // QUESTION TYPE CONFIG
@@ -106,7 +108,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       singleCorrect: false,
       defaultOptions: () => [],
     },
-    "flashcard": {
+    flashcard: {
       needsOptions: false,
       singleCorrect: false,
       defaultOptions: () => [],
@@ -220,25 +222,25 @@ document.addEventListener("DOMContentLoaded", async () => {
         <div class="builder-section">
             <label for="type">Answer Type</label>
             <select id="type">
-                <option value="multiple-choice" ${q.type === 'multiple-choice' ? 'selected' : ''}>Multiple Choice</option>
-                <option value="multiple-response" ${q.type === 'multiple-response' ? 'selected' : ''}>Multiple Response</option>
-                <option value="true-false" ${q.type === 'true-false' ? 'selected' : ''}>True or False</option>
-                <option value="short-answer" ${q.type === 'short-answer' ? 'selected' : ''}>Short Answer</option>
-                <option value="long-answer" ${q.type === 'long-answer' ? 'selected' : ''}>Long Answer</option>
+                <option value="multiple-choice" ${q.type === "multiple-choice" ? "selected" : ""}>Multiple Choice</option>
+                <option value="multiple-response" ${q.type === "multiple-response" ? "selected" : ""}>Multiple Response</option>
+                <option value="true-false" ${q.type === "true-false" ? "selected" : ""}>True or False</option>
+                <option value="short-answer" ${q.type === "short-answer" ? "selected" : ""}>Short Answer</option>
+                <option value="long-answer" ${q.type === "long-answer" ? "selected" : ""}>Long Answer</option>
             </select>
         </div>
         <div class="builder-section">
             <label for="feedback">Feedback Mode</label>
             <select id="feedback">
-                <option value="show_correct" ${q.feedback === 'show_correct' ? 'selected' : ''}>Wrong/Right/Partially (Show Correct Answer)</option>
-                <option value="hide_correct" ${q.feedback === 'hide_correct' ? 'selected' : ''}>Wrong/Right/Partially (Hide Correct Answer)</option>
-                <option value="submitted" ${q.feedback === 'submitted' ? 'selected' : ''}>Submitted (No Feedback)</option>
+                <option value="show_correct" ${q.feedback === "show_correct" ? "selected" : ""}>Wrong/Right/Partially (Show Correct Answer)</option>
+                <option value="hide_correct" ${q.feedback === "hide_correct" ? "selected" : ""}>Wrong/Right/Partially (Hide Correct Answer)</option>
+                <option value="submitted" ${q.feedback === "submitted" ? "selected" : ""}>Submitted (No Feedback)</option>
             </select>
         </div>
         <div class="builder-section">
             <div class="row" style="flex-direction: row; gap: 20px;">
-                <label><input type="checkbox" id="required" ${q.required ? 'checked' : ''}> Required Question</label>
-                <label><input type="checkbox" id="changeable" ${q.changeable !== false ? 'checked' : ''}> Changeable after submission</label>
+                <label><input type="checkbox" id="required" ${q.required ? "checked" : ""}> Required Question</label>
+                <label><input type="checkbox" id="changeable" ${q.changeable !== false ? "checked" : ""}> Changeable after submission</label>
             </div>
         </div>
         <div class="builder-section">
@@ -249,9 +251,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         <button class="cta" id="save-question-btn">Save Question</button>
     `;
 
-    const uploader = createImageUploader(document.getElementById("question-uploader"), async (file) => {
-      q.image = await fileToBase64(file);
-    });
+    const uploader = createImageUploader(
+      document.getElementById("question-uploader"),
+      async (file) => {
+        q.image = await fileToBase64(file);
+      },
+    );
     if (q.image) {
       uploader.previewBox.style.backgroundImage = `url('${q.image}')`;
       uploader.uploadText.style.display = "none";
@@ -266,15 +271,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     const addOptBtn = document.getElementById("add-option-btn");
     const saveBtn = document.getElementById("save-question-btn");
 
-    qText.addEventListener("input", () => { q.text = qText.value.trim(); });
+    qText.addEventListener("input", () => {
+      q.text = qText.value.trim();
+    });
     typeSel.addEventListener("change", () => {
       q.type = typeSel.value;
       q.options = QUESTION_TYPES[q.type].defaultOptions();
       renderOptionsUI_Legacy(q);
     });
-    feedSel.addEventListener("change", () => { q.feedback = feedSel.value; });
-    reqCheck.addEventListener("change", () => { q.required = reqCheck.checked; });
-    chanCheck.addEventListener("change", () => { q.changeable = chanCheck.checked; });
+    feedSel.addEventListener("change", () => {
+      q.feedback = feedSel.value;
+    });
+    reqCheck.addEventListener("change", () => {
+      q.required = reqCheck.checked;
+    });
+    chanCheck.addEventListener("change", () => {
+      q.changeable = chanCheck.checked;
+    });
 
     function renderOptionsUI_Legacy(question) {
       optContainer.innerHTML = "";
@@ -286,11 +299,15 @@ document.addEventListener("DOMContentLoaded", async () => {
           const cb = document.createElement("input");
           cb.type = "checkbox";
           cb.checked = !!opt.correct;
-          cb.addEventListener("change", () => { opt.correct = cb.checked; });
+          cb.addEventListener("change", () => {
+            opt.correct = cb.checked;
+          });
           const ti = document.createElement("input");
           ti.type = "text";
           ti.value = opt.text || "";
-          ti.addEventListener("input", () => { opt.text = ti.value; });
+          ti.addEventListener("input", () => {
+            opt.text = ti.value;
+          });
           const rb = document.createElement("button");
           rb.textContent = "×";
           rb.classList.add("btn");
@@ -305,7 +322,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         const input = document.createElement("input");
         input.type = "text";
         input.value = question.expectedAnswer || "";
-        input.addEventListener("input", () => { question.expectedAnswer = input.value; });
+        input.addEventListener("input", () => {
+          question.expectedAnswer = input.value;
+        });
         optContainer.appendChild(input);
       }
     }
@@ -327,7 +346,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     const questions = getQuestions();
     builderPanel.innerHTML = `
         <div class="flashcard-builder-list">
-            ${questions.map((q, idx) => `
+            ${questions
+              .map(
+                (q, idx) => `
                 <div class="flashcard-edit-row" data-id="${q.id}" data-index="${idx}">
                     <div class="fc-field">
                         <label>Front</label>
@@ -343,7 +364,9 @@ document.addEventListener("DOMContentLoaded", async () => {
                     </div>
                     <button class="btn danger remove-card">×</button>
                 </div>
-            `).join("")}
+            `,
+              )
+              .join("")}
         </div>
     `;
 
@@ -401,6 +424,44 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
+  function getExportContent() {
+    const format = exportFormatSelect.value;
+    const termSep = termSepInput.value || ";";
+    const cardSep = cardSepInput.value || ",";
+    const safeName = state.sets[state.currentSet].name.replace(/[\\/:*?"<>\/]/g, "_");
+    const filename = `${safeName}.${format === "text" ? "txt" : format}`;
+    const questions = getQuestions();
+
+    if (format === "json") {
+      const data = {
+        questions: questions.map((q) => ({
+          id: q.id,
+          type: q.type,
+          text: q.text,
+          expectedAnswer: q.expectedAnswer,
+          options: q.options || [],
+        })),
+      };
+      return JSON.stringify(data, null, 2);
+    } else if (format === "csv") {
+      const rows = questions
+        .filter((q) => q.type === "flashcard")
+        .map((q) => ({ question: q.text || "", answer: q.expectedAnswer || "" }));
+      const csvString = Papa.unparse(rows, {
+        header: true,
+        delimiter: termSep.replace(/\\n/g, "\n"),
+        newline: "\n",
+      });
+      return csvString;
+    } else {
+      const cards = questions
+        .filter((q) => q.type === "flashcard")
+        .map((q) => `${q.text || ""}${termSep.replace(/\\n/g, "\n")}${q.expectedAnswer || ""}`)
+        .join(cardSep.replace(/\\n/g, "\n"));
+      return cards;
+    }
+  }
+
   // event listeners
   editQuizBtn.addEventListener("click", () => {
     renderSetInfo();
@@ -408,7 +469,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   addQuestionBtn.addEventListener("click", async () => {
-    const type = state.sets[state.currentSet]?.type === "flashcards" ? "flashcard" : "multiple-choice";
+    const type =
+      state.sets[state.currentSet]?.type === "flashcards" ? "flashcard" : "multiple-choice";
     const newQ = createQuestion(type);
     const questions = getQuestions();
     questions.push(newQ);
@@ -489,7 +551,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   scrollToTopBtn.addEventListener("click", () => {
     window.scrollTo({
       top: 0,
-      behavior: 'smooth'
+      behavior: "smooth",
     });
   });
 
@@ -500,7 +562,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     setTimeout(() => {
       window.scrollTo({
         top: document.body.scrollHeight,
-        behavior: 'smooth'
+        behavior: "smooth",
       });
     }, 100);
   });
@@ -517,59 +579,67 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (exportFormatSelect.value === "csv") {
       cardSeparatorRow.classList.add("hidden");
       exportOptions.classList.remove("hidden");
+
+      termSepInput.value = ";";
     } else if (exportFormatSelect.value === "text") {
       cardSeparatorRow.classList.remove("hidden");
       exportOptions.classList.remove("hidden");
+
+      termSepInput.value = ": ";
+      cardSepInput.value = "\\n";
     } else {
+      // json
       exportOptions.classList.add("hidden");
     }
   });
 
   exportDownloadBtn.addEventListener("click", async () => {
     const format = exportFormatSelect.value;
-    const termSep = termSepInput.value || ";";
-    const cardSep = cardSepInput.value || ",";
-    const safeName = state.sets[state.currentSet].name.replace(/[\\/:*?"<>|]/g, '_');
+    const safeName = state.sets[state.currentSet].name.replace(/[\\/:*?"<>/]/g, "_");
     const filename = `${safeName}.${format === "text" ? "txt" : format}`;
-    const questions = getQuestions();
+    const content = getExportContent();
+    const statusText = document.getElementById("export-status-text");
+    const statusDiv = document.getElementById("export-status");
+    
+    statusText.textContent = "Downloading...";
+    statusText.style.color = "var(--muted)";
+    statusDiv.classList.remove("hidden");
 
-    if (format === "json") {
-      // json
+    try {
+      const mimeType =
+        format === "json" ? "application/json" : format === "csv" ? "text/csv" : "text/plain";
+
+      await save(filename, content, mimeType);
       
-      const data = {
-        questions: questions.map(q => ({
-          id: q.id,
-          type: q.type,
-          text: q.text,
-          expectedAnswer: q.expectedAnswer,
-          options: q.options || [],
-        }))
-      };
+      statusText.textContent = "Downloaded successfully.";
+      statusText.style.color = "var(--green)";
+    } catch (error) {
+      console.error("Export failed:", error);
       
-      await save(filename, JSON.stringify(data, null, 2), "application/json");
-    } else if (format === "csv") {
-      // csv
+      statusText.textContent = `Failed to download: ${error.message.substring(0, 20)}...`;
+      statusText.style.color = "var(--red)";
+    }
+  });
+
+  exportCopyBtn.addEventListener("click", async () => {
+    const content = getExportContent();
+
+    const statusText = document.getElementById("export-status-text");
+    statusText.textContent = "Copying...";
+    statusText.style.color = "var(--muted)";
+    const statusDiv = document.getElementById("export-status");
+    statusDiv.classList.remove("hidden");
+
+    try {
+      await copy(content);
+
+      statusText.textContent = "Copied successfully.";
+      statusText.style.color = "var(--green)";
+    } catch (error) {
+      console.error("Copying to clipboard failed:", error);
       
-      const rows = questions
-        .filter(q => q.type === "flashcard")
-        .map(q => ({ question: q.text || "", answer: q.expectedAnswer || "" }));
-      
-      const csvString = Papa.unparse(rows, {
-        header: true,
-        delimiter: termSep, // def: ;
-        newline: "\n"
-      });
-      
-      await save(filename, csvString, "text/csv");
-    } else {
-      // plain text
-      
-      const cards = questions
-        .filter(q => q.type === "flashcard")
-        .map(q => `${q.text || ""}${termSep}${q.expectedAnswer || ""}`)
-        .join(cardSep);
-      
-      await save(filename, cards, "text/plain");
+      statusText.textContent = `Failed to copy: ${error.message.substring(0, 20)}...`;
+      statusText.style.color = "var(--red)";
     }
   });
 
@@ -588,7 +658,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           break;
       }
     }
-    
+
     if (setParam) {
       state.currentSet = setParam;
     } else {
@@ -616,7 +686,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // properly disable export options that aren't compatible with this set type
     if (state.sets[state.currentSet].type === "quiz") {
       // quiz sets cannot be exported in CSV or plain text
-      
+
       document.querySelector("#export-format option[value=csv]").disabled = true;
       document.querySelector("#export-format option[value=text]").disabled = true;
     }

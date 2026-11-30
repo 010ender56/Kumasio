@@ -21,6 +21,7 @@
         "\\\\*\\*"
       ]
     },
+    "fs:allow-write-text-file",
     "sql:default",
     "sql:allow-execute",
     "store:default",
