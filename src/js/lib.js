@@ -595,14 +595,33 @@ export async function saveFullState(state) {
   }
 }
 
+const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
 export async function updateState(path, value) {
-  const state = await getState();
+  if (typeof path !== "string" || !path) {
+    throw new Error("Invalid state path");
+  }
+
   const keys = path.split(".");
+
+  if (keys.some((key) => FORBIDDEN_KEYS.has(key))) {
+    throw new Error(`Unsafe key detected in path: "${path}"`);
+  }
+
+  const state = await getState();
   let current = state;
 
   for (let i = 0; i < keys.length - 1; i++) {
     const key = keys[i];
-    if (!current[key]) current[key] = {};
+
+    if (
+      !Object.prototype.hasOwnProperty.call(current, key) ||
+      typeof current[key] !== "object" ||
+      current[key] === null
+    ) {
+      current[key] = {};
+    }
+
     current = current[key];
   }
 
