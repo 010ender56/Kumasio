@@ -495,19 +495,38 @@ export function generateNavbar() {
   const backValue = pageMap[currentPage] || "home";
   const setParam = searchParams.get("set");
 
-  let settingsHref = `./settings.html?back=${backValue}`;
+  const settingsParams = new URLSearchParams({ back: backValue });
   if (setParam) {
-    settingsHref += `&set=${setParam}`;
+    settingsParams.set("set", setParam);
   }
+  const settingsHref = `./settings.html?${settingsParams.toString()}`;
 
-  nav.innerHTML = `
-    <div class="top-bar-content">
-        <button class="btn icon-btn">Feedback</button>
-        <a href="./index.html" class="btn icon-btn">Home</a>
-        <a href="${settingsHref}" class="btn icon-btn">Settings</a>
-        <small>indev</small>
-    </div>
-  `;
+  const content = document.createElement("div");
+  content.className = "top-bar-content";
+
+  const feedbackButton = document.createElement("button");
+  feedbackButton.className = "btn icon-btn";
+  feedbackButton.textContent = "Feedback";
+
+  const homeLink = document.createElement("a");
+  homeLink.className = "btn icon-btn";
+  homeLink.setAttribute("href", "./index.html");
+  homeLink.textContent = "Home";
+
+  const settingsLink = document.createElement("a");
+  settingsLink.className = "btn icon-btn";
+  settingsLink.setAttribute("href", settingsHref);
+  settingsLink.textContent = "Settings";
+
+  const indevLabel = document.createElement("small");
+  indevLabel.textContent = "indev";
+
+  content.appendChild(feedbackButton);
+  content.appendChild(homeLink);
+  content.appendChild(settingsLink);
+  content.appendChild(indevLabel);
+  nav.appendChild(content);
+
   return nav;
 }
 
