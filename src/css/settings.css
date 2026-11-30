@@ -3,9 +3,14 @@ body {
     min-height: 100vh;
 }
 
+body header {
+    
+}
+
 .settings-layout {
-    display: grid;
+    display: grid; 
     grid-template-columns: 240px 1fr;
+    grid-template-rows: 1fr 20px;
     gap: 32px;
     max-width: 1000px;
     margin: 0 auto;
@@ -58,6 +63,7 @@ body {
     border-radius: 12px;
     padding: 32px;
     min-height: 400px;
+    max-height: 90vh;
 }
 
 .setting-item {
@@ -118,7 +124,7 @@ body {
 
 .kbd-button {
     padding: 4px 8px;
-    background: var(--surface-darker);
+    background: var(--surface);
     border: 1px solid var(--border-main);
     border-radius: 4px;
     color: var(--text);
@@ -141,7 +147,13 @@ body {
 
 .kbd-button.listening {
     background: var(--accent);
-    color: white;
+    color: var(--surface);
     border-color: var(--accent);
     box-shadow: 0 2px 0 var(--border-main);
+}
+
+#back {
+    grid-column-start: 1;
+    width: 100%;
+    margin: auto;
 }

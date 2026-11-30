@@ -374,7 +374,6 @@ async function updateSetting(id, value) {
   state = await updateState(`userPrefs.${id}`, value);
   if (id === "theme") {
     loadTheme(value);
-    document.getElementById("theme").checked = value === "dark";
   }
   renderSettingsList();
 }
