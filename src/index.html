@@ -3,8 +3,8 @@
     <head>
         <meta charset="UTF-8" />
         <title>Kumasio</title>
-        <link rel="stylesheet" href="/css/style.css" />
-        <link rel="stylesheet" href="/css/index.css" />
+        <link rel="stylesheet" href="./css/style.css" />
+        <link rel="stylesheet" href="./css/index.css" defer />
     </head>
 
     <body>
@@ -31,6 +31,14 @@
         <header>
             <h1 id="greeting-header">Good morning</h1>
             <p id="greeting-paragraph">Let's make today productive!</p>
+
+            <input type="text" id="search-input" placeholder="Search for your sets...">
+
+            <div class="create-container">
+                <button class="btn create-btn" id="newImport">Import</button>
+                <button class="btn create-btn" id="newFlashcard">Flashcards</button>
+                <button class="btn create-btn" id="newQuiz">Quiz</button>
+            </div>
         </header>
 
         <h3>Pick off where you left off</h3>
@@ -38,8 +46,8 @@
 
         <hr />
 
-        <h3>All Quizzes</h3>
-        <div class="quiz-grid" id="quizGrid">
+        <h3>All Sets</h3>
+        <div class="quiz-grid" id="allSets">
             <div id="noQuizzesMsg" style="display: none">No quizzes found. Create a new one!</div>
         </div>
 
@@ -54,6 +62,7 @@
             <button class="btn" id="debugNotification">Send test notification</button>
             <button class="btn" id="debugInfoToast">Info toast</button>
             <button class="btn" id="debugErrorToast">Error toast</button>
+            <button class="btn" id="debugWarningToast">Warning toast</button>
 
             <hr />
 
@@ -61,12 +70,8 @@
         </div>
 
         <div class="create-options-container hidden">
-            <button class="btn create-option-btn" id="newImport">Import</button>
-            <button class="btn create-option-btn" id="newFlashcard">Flashcards</button>
-            <button class="btn create-option-btn" id="newQuiz">Quiz</button>
-        </div>
-        <button class="create-btn">Create New...</button>
 
-        <script src="/js/index.js" type="module"></script>
+        </div>
+        <script src="./js/index.js" type="module"></script>
     </body>
 </html>

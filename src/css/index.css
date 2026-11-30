@@ -1,6 +1,33 @@
 body {
     position: relative;
     min-height: 100vh;
+    display: grid;
+    gap: 5px;
+    grid-template-columns: repeat(1, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+}
+
+header {
+    margin: auto;
+    transform: translateY(30px);
+}
+
+#greeting-header {
+    font-size: 4vw;
+}
+
+#greeting-paragraph {
+    font-size: 1rem;
+}
+
+#search-input {
+    margin: 10px 0px 10px 0px;
+}
+
+.create-container {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
 }
 
 .quiz-grid {
@@ -9,6 +36,14 @@ body {
     gap: 20px;
     margin-top: 20px;
     align-items: start;
+}
+
+#recentSets.quiz-grid {
+   border-radius: 12px;
+   width: 50vw;
+   display: grid;
+   grid-template-columns: repeat(2, 1fr);
+   grid-template-rows: auto;
 }
 
 .quiz-card {
@@ -56,31 +91,26 @@ body {
     -webkit-box-orient: vertical;
 }
 
-.create-btn {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    padding: 12px 20px;
-    border-radius: 8px;
-    background: var(--accent);
-    color: var(--card);
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    border: none;
-    transition:
-        box-shadow 0.1s linear,
-        transform 0.1s ease-in-out;
+.set-confidence-label {
+    font-size: 0.85rem;
+    color: var(--muted);
 }
 
-.create-btn:hover {
-    transform: translateY(-3px);
-    box-shadow: 3px 3px 0 var(--muted);
+.set-confidence-bar {
+    width: 35vw;
+    max-width: 100%;
 }
 
-.create-btn:active {
-    transform: none;
-    box-shadow: none;
+.set-confidence-bar::-webkit-progress-bar {
+  background-color: var(--border-main);
+}
+
+.set-confidence-bar::-webkit-progress-value {
+  background-color: var(--green);
+}
+
+.set-confidence-bar::-moz-progress-bar {
+  background-color: var(--border-main);
 }
 
 .menu-item {
@@ -88,19 +118,8 @@ body {
     font-size: 0.85rem;
 }
 
-.create-options-container {
-    position: fixed;
-    bottom: 80px;
-    right: 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    transition:
-        opacity 0.2s ease,
-        transform 0.2s ease;
-}
-
 .create-option-btn {
+    flex: 1;
     text-align: center;
     cursor: pointer;
     background-color: var(--bg);
@@ -108,17 +127,6 @@ body {
         transform 0.2s ease,
         box-shadow 0.2s ease,
         background-color 0.2s ease;
-}
-
-.create-option-btn:hover {
-    background-color: var(--bg);
-    transform: translateY(-2px);
-    box-shadow: 0 5px 5px var(--border-main);
-}
-
-.create-option-btn:active {
-    transform: translateY(0);
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 
 .set-actions button {
@@ -207,4 +215,11 @@ dialog#set-overview hr {
 .overview-actions .cta {
     flex: 1 1 140px;
     max-width: 200px;
+}
+
+label.metadata-label {
+    display: block;
+    padding-top: 7px;
+    color: var(--text-muted);
+    font-size: 0.8rem;
 }

@@ -11,13 +11,16 @@ import {
   notification,
   showToast,
   trackRecentSet,
+  getStudyInfo,
+  pluralHelper
 } from "./lib.js";
+import { getHumanReadableTimeDifference } from "./utils.js";
 import { createIcons, Trash, Download } from 'lucide';
 
 const nav = generateNavbar();
 document.body.prepend(nav);
 
-const grid = document.getElementById("quizGrid");
+const grid = document.getElementById("allSets");
 const recentGrid = document.getElementById("recentSets");
 const greetingHeader = document.getElementById("greeting-header");
 const noQuizzesMsg = document.getElementById("noQuizzesMsg");
@@ -77,16 +80,45 @@ function showOverviewDialog(setID) {
   currentSet = setID;
 }
 
+function injectMetadata(setID, state) {
+  try {
+    const metadataContainer = document.createElement("div");
+    const data = getStudyInfo(setID, state);
+    const confidence = data.confidence * 100;
+    const setType = state.sets[setID].type;
+
+    const lastPracticed = getHumanReadableTimeDifference(data.lastPracticed).generalUnit;
+    const lastPracticedStr = data.lastPracticed ? `Last practiced ${pluralHelper(lastPracticed.value, lastPracticed.name)} ago` : "Never practiced";
+  
+    metadataContainer.classList.add("metadata-container");
+    metadataContainer.innerHTML = `
+    <progress class="set-confidence-bar" name="set-confidence" min="0" max="100" value="${confidence}"></progress>
+    <label class="metadata-label">${Math.min(Math.round(confidence), 100)}% ${setType === "flashcards" ? "mastered" : "completed"}</label>
+    <label class="metadata-label">${lastPracticedStr}</label>
+  `
+
+    return metadataContainer;
+  } catch (e) {
+    const errorEl = document.createElement("small");
+    errorEl.textContent = "No additional details available for this set.";
+    console.error(`Failed to inject metadata for ${setID}: ${e.message}`)
+    
+    return errorEl;
+  }
+}
+
 async function initApp() {
   const hours = new Date().getHours();
 
   // update greeting header
-  if (hours < 12) {
+  if (hours >= 2 && hours < 12) {
     greetingHeader.textContent = "Good morning";
-  } else if (hours < 18) {
+  } else if (hours >= 12 && hours < 18) {
     greetingHeader.textContent = "Good afternoon";
-  } else {
+  } else if (hours >= 18 && hours < 22) {
     greetingHeader.textContent = "Good evening";
+  } else {
+    greetingHeader.textContent = "Midnight skies";
   }
 
   // and update the greeting paragraph with a random message
@@ -113,7 +145,6 @@ async function initApp() {
     }
   });
 
-  // now we can load the quizzes
   state = await getState();
 
   if (state) {
@@ -128,7 +159,7 @@ async function initApp() {
       const card = document.createElement("div");
       card.className = "quiz-card";
 
-      const set = state.sets[currentSet];
+      const set = state.sets[currentSet.id];
       if (!set) return;
       const { image, name, type, description } = set;
       card.setAttribute("data-set", currentSet);
@@ -139,6 +170,8 @@ async function initApp() {
         <span class="badge">${type}</span>
         <p class="quiz-desc">${description || "No description available."}</p>
       `;
+
+      card.appendChild(injectMetadata(currentSet.id, state));
 
       card.addEventListener("click", () => {
         showOverviewDialog(key);
@@ -162,6 +195,8 @@ async function initApp() {
                       <span class="badge">${type}</span>
                       <p class="quiz-desc">${description}</p>
                     `;
+
+      card.appendChild(injectMetadata(key, state));
 
       card.addEventListener("click", () => {
         showOverviewDialog(key);
