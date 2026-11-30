@@ -3,8 +3,8 @@
     <head>
         <meta charset="UTF-8" />
         <title>Practice Selector</title>
-        <link rel="stylesheet" href="/css/style.css" />
-        <link rel="stylesheet" href="/css/practice-selector.css" />
+        <link rel="stylesheet" href="./css/style.css" />
+        <link rel="stylesheet" href="./css/practice-selector.css" />
     </head>
 
     <body>
@@ -30,7 +30,7 @@
                     <div class="separator">Other options</div>
 
                     <div class="set-actions">
-                        <button class="action-btn btn" id="take-btn" disabled>
+                        <button class="action-btn btn" id="take-btn">
                             Take<br />
                             <small class="button-description">a practice test</small>
                         </button>
@@ -44,11 +44,14 @@
                     <div class="toggle-group">
                         <button class="toggle-btn active" id="overview-toggle-btn">Overview</button>
                         <button class="toggle-btn" id="confidence-toggle-btn">Confidence</button>
+                        <button class="toggle-btn" id="practice-quiz-toggle-btn">Practice Quiz</button>
                         <button class="toggle-btn" id="card-list-toggle-btn">Card List</button>
                     </div>
 
                     <div class="analytics">
                         <div class="tab-group" id="overview-tab">
+                            <h3>Your overview</h3>
+                            
                             <div class="analytics-stats">
                                 <span id="analytics-count">0 total flashcards</span>
                                 <span id="analytics-rating1">0 flashcards to study</span>
@@ -61,6 +64,18 @@
                             <div class="chart-container">
                                 <canvas id="confidence-chart">
                             </div>
+                        </div>
+
+                        <div class="tab-group hidden" id="practice-quiz-tab">
+                            <h3>Configure your practice quiz</h3>
+                            <div class="row">
+                                <label>How many answers per question:</label>
+                                <input type="number" placeholder="4" value="4">
+                            </div>
+
+                            <hr />
+                            
+                            <button class="cta" onclick="document.getElementById('take-btn').click()">Start</button>
                         </div>
 
                         <div class="tab-group hidden" id="card-list-tab">
@@ -78,7 +93,7 @@
                             <div class="card-list">
                                 <!-- injected via JS -->
                             </div>
-                            
+
                             <small id="no-card-results">No results found.</small>
                         </div>
                     </div>
@@ -86,6 +101,6 @@
             </div>
         </div>
 
-        <script src="/js/practice-selector.js" type="module"></script>
+        <script src="./js/practice-selector.js" type="module"></script>
     </body>
 </html>

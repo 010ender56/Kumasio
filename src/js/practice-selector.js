@@ -7,6 +7,7 @@ import {
   generateNavbar,
   notification,
 } from "./lib.js";
+import { whitespaceOnly } from "./utils.js";
 import { distance } from "./utils.js";
 import Chart from "chart.js/auto";
 import ChartDataLabels from "chartjs-plugin-datalabels";
@@ -28,6 +29,7 @@ const tabSwitchGroup = document.querySelector(".toggle-group");
 const toOverviewBtn = document.getElementById("overview-toggle-btn");
 const toConfidenceBtn = document.getElementById("confidence-toggle-btn");
 const toCardListBtn = document.getElementById("card-list-toggle-btn");
+const toPracticeQuizBtn = document.getElementById("practice-quiz-toggle-btn");
 
 const cardSearchFilter = document.getElementById("card-filter");
 const cardSearchEl = document.getElementById("card-search");
@@ -125,6 +127,7 @@ function changeActiveButton(id) {
     "overview-toggle-btn": "overview-tab",
     "confidence-toggle-btn": "confidence-tab",
     "card-list-toggle-btn": "card-list-tab",
+    "practice-quiz-toggle-btn": "practice-quiz-tab"
   };
 
   switchToTab(tabList[id]);
@@ -153,8 +156,8 @@ function displayCards(cards, filterBy = "all") {
   cards.forEach((card) => {
     cardResults.innerHTML += `
       <div class="card">
-        <h3>${card.text}</h3>
-        <p>${card.expectedAnswer}</p>
+        <h3>${whitespaceOnly(card.text, "<i>Empty - No text provided</i>") || card.text}</h3>
+        <p>${whitespaceOnly(card.expectedAnswer, "<i>Empty - No text provided</i>") || card.expectedAnswer}</p>
       </div>
     `;
   });
@@ -201,15 +204,17 @@ function fuzzySearchCards(query, cards, progress) {
 
 // event listeners
 cramAction.addEventListener("click", () => {
-  window.location.href = `/flashcards.html?set=${setID}&mode=cram`;
+  window.location.href = `./flashcards.html?set=${setID}&mode=cram`;
 });
 studyAction.addEventListener("click", () => {
-  window.location.href = `/flashcards.html?set=${setID}&mode=srs`;
+  window.location.href = `./flashcards.html?set=${setID}&mode=srs`;
 });
 reviewAction.addEventListener("click", () => {
-  window.location.href = `/flashcards.html?set=${setID}&mode=review`;
+  window.location.href = `./flashcards.html?set=${setID}&mode=review`;
 });
-practiceTestAction.addEventListener("click", () => {});
+practiceTestAction.addEventListener("click", () => {
+  window.location.href = `./quiz.html?study=${setID}`;
+});
 playAction.addEventListener("click", () => {});
 
 toOverviewBtn.addEventListener("click", (e) => {
@@ -221,10 +226,13 @@ toConfidenceBtn.addEventListener("click", (e) => {
 toCardListBtn.addEventListener("click", (e) => {
   changeActiveButton(e.target.id);
 });
+toPracticeQuizBtn.addEventListener("click", (e) => {
+  changeActiveButton(e.target.id);
+});
 
 cardClearBtn.addEventListener("click", () => {
   cardSearchEl.value = "";
-  
+
 });
 
 cardSearchFilter.addEventListener("change", (e) => {
