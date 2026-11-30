@@ -11,6 +11,7 @@ import {
   pluralHelper,
   generateNavbar,
 } from "./lib.js";
+import { generatePracticeQuiz } from "./flashcards-utils.js";
 
 const nav = generateNavbar();
 document.body.prepend(nav);
@@ -18,6 +19,7 @@ document.body.prepend(nav);
 let state;
 const isPreview = new URLSearchParams(window.location.search).has("preview");
 const currentSetID = new URLSearchParams(window.location.search).get("set");
+const studyFor = new URLSearchParams(window.location.search).get("study");
 
 const setNameEl = document.getElementById("set-name");
 const setDescEl = document.getElementById("set-desc");
@@ -98,15 +100,40 @@ async function loadAppState() {
     if (!state.results) state.results = {};
 
     loadTheme(state.userPrefs?.theme);
-    initApp();
+    await initApp();
   } catch (err) {
     console.error("Error loading state:", err);
   }
 }
 
-function initApp() {
-  const currentSet = state.sets?.[currentSetID];
-  if (!currentSet) {
+async function initApp() {
+  const currentSet = state.currentSet;
+  
+  if (studyFor) {
+    let attachedSet = state.sets[studyFor];
+    let studySetID = Date.now();
+
+    let cardMap = {};
+    for (const card of attachedSet.questions) {
+      cardMap[card.text] = card.expectedAnswer;
+    }
+    
+    let studySet = generatePracticeQuiz(cardMap);
+
+    await updateState(`sets.${studySetID}`, {
+      name: `${attachedSet.name} (Quiz)`,
+      description: `Practice quiz for ${attachedSet.name}.`,
+      type: "quiz",
+      image: false,
+      oneWay: true,
+      questions: studySet,
+      attachedTo: studyFor,
+    });
+    
+    window.location.href = `./quiz.html?set=${studySetID}`;
+
+    return;
+  } else if (!currentSet) {
     alert("Set not found!");
     window.location.href = "./index.html";
     return;
@@ -123,7 +150,7 @@ function initApp() {
   document.title = currentSet.name || "Untitled";
   setNameEl.textContent = currentSet.name || "Set Name";
   setDescEl.textContent = currentSet.description || "Set Description";
-  setInfoEl.textContent = `${pluralHelper(currentSet.questions.length, "question")} · Estimated ${currentSet.questions.length * 2} mins · Quiz`;
+  setInfoEl.textContent = `${pluralHelper(currentSet.questions?.length, "question")} · Estimated ${currentSet.questions?.length * 2} mins · Quiz`;
 
   startBtn.addEventListener("click", startQuiz);
   backBtn.addEventListener("click", () => navigate(-1));
@@ -335,7 +362,10 @@ function lockQuestion() {
 }
 
 function normalizeText(s) {
-  return String(s ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+  return String(s ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
 }
 
 /**
@@ -382,7 +412,9 @@ function getFeedback(question, response) {
 
     const given = String(response).trim();
     let isCorrect;
-    if (question.validationType === "number" && isFinite(Number(given)) && isFinite(Number(expected))) {
+    if (
+      question.validationType === "number" && isFinite(Number(given)) && isFinite(Number(expected))
+    ) {
       isCorrect = Number(given) === Number(expected);
     } else if (/exact/i.test(question.validationMode || "")) {
       isCorrect = normalizeText(given) === normalizeText(expected);
@@ -474,7 +506,9 @@ async function showReview() {
   reviewView.querySelectorAll(".review-item").forEach((el) => {
     el.addEventListener("click", () => goToQuestion(parseInt(el.dataset.index, 10)));
   });
-  document.getElementById("reviewBack")?.addEventListener("click", () => showQuestion(currentIndex));
+  document
+    .getElementById("reviewBack")
+    ?.addEventListener("click", () => showQuestion(currentIndex));
 
   const finishBtn = document.getElementById("finishQuiz");
   finishBtn.addEventListener("click", async () => {
