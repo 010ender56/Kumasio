@@ -88,7 +88,7 @@ async function dbSet(key, value) {
   );
 }
 
-export async function save(filename, data, fileType = "text/html", method = null) {
+export async function save(filename, data, fileType = "text/plain", method = null) {
   const resolvedMethod = method ?? (globalThis.ENV === "tauri" ? "tauri" : "web");
 
   if (resolvedMethod === "tauri") {
@@ -115,6 +115,10 @@ export async function save(filename, data, fileType = "text/html", method = null
     const blob = data instanceof Blob ? data : new Blob([data], { type: fileType });
     const url = window.URL.createObjectURL(blob);
     const elem = document.createElement("a");
+
+    if (!url.startsWith("blob:")) {
+          throw new Error("Invalid blob URL generated");
+    }
 
     elem.href = url;
     elem.download = filename;
