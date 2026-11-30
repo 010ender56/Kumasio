@@ -13,6 +13,7 @@ import {
 import { save as saveDialog } from "@tauri-apps/plugin-dialog";
 import { writeTextFile, writeFile } from "@tauri-apps/plugin-fs";
 import { shuffle, distance, pluralHelper, fileToBase64, capitalize } from "./utils.js";
+import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 
 export { shuffle, distance, pluralHelper, fileToBase64, capitalize }; // these are from utils.js
 
@@ -130,13 +131,67 @@ export async function save(filename, data, fileType = "text/plain", method = nul
   }
 }
 
-export async function copy(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch (err) {
-    return false;
+export function getStudyInfo(setID, state) {
+  const set = state?.sets?.[setID];
+
+  let totalQuestions = 0;
+  let rating1Count = 0;
+  let rating5Count = 0;
+  let done = 0;
+  let notAttemptedCount = 0;
+  let lastPracticed = false; // false if never practiced
+
+  const questions = set.questions || [];
+  totalQuestions = questions.length;
+
+  if (set?.type === "flashcards") {
+    const progress = state?.flashcardsProgress?.[setID] || {};
+    console.info(JSON.stringify(progress));
+
+    lastPracticed = state.userPrefs.recentSets.find(s => s.id == setID)?.timestamp || false;
+
+    questions.forEach((card) => {
+      const history = progress[card.id]?.history;
+
+      if (!history || history.length === 0) {
+        notAttemptedCount++;
+      } else {
+        const lastRating = history[history.length - 1];
+        if (lastRating === 1) {
+          rating1Count++;
+        } else if (lastRating === 5) {
+          rating5Count++;
+        }
+      }
+    });
+
+    done = rating1Count + rating5Count;
+  } else if (set?.type === "quiz") {
+    const submissions = state.activeSetSubmissions?.[setID] ?? {};
+    done = Object.values(submissions).filter(Boolean).length;
+  } else {
+    throw new Error(`Provided set was not a quiz or flashcard: attempting to parse set ID "${setID}"`);
   }
+
+  return {
+    confidence: set?.type === "quiz" ? done / totalQuestions : totalQuestions > 0 ? rating5Count / totalQuestions : 0,
+    rating1: rating1Count,
+    rating5: rating5Count,
+    notAttempted: notAttemptedCount,
+    lastPracticed,
+    done,
+    total: totalQuestions
+  };
+}
+
+export async function copy(text) {
+  if (globalThis.ENV === "tauri") {
+    await writeText(text);
+  } else {
+    await navigator.clipboard.writeText(text);
+  }
+
+  return true;
 }
 
 // TODO: native web alert dialogs look bad, need to create custom ones
@@ -637,6 +692,7 @@ export async function updateState(path, value) {
   return state;
 }
 
+
 export async function queueChange(path, value) {
   const queue = (await dbGet("syncQueue")) || [];
   const filteredQueue = queue.filter((item) => item.path !== path);
@@ -694,9 +750,6 @@ export async function trackRecentSet(setID) {
     id: setID,
     timestamp: Date.now()
   });
-
-  // Limit to 10 items
-  recent = recent.slice(0, 10);
 
   await updateState('userPrefs.recentSets', recent);
 }

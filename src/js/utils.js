@@ -87,3 +87,60 @@ export function fileToBase64(file) {
     reader.onerror = (error) => reject(error);
   });
 }
+
+/**
+ * Calculates the human readable time difference between two timestamps.
+ * @param {number} subtractBy - The timestamp to subtract from the current time.
+ * @param {number} timestamp - The current timestamp. Defaults to Date.now().
+ * @returns {Object} An object containing the time difference in seconds, minutes, hours, days, weeks, months, years, and the largest unit.
+ */
+export function getHumanReadableTimeDifference(subtractBy, timestamp = Date.now()) {
+  const diff = timestamp - subtractBy;
+
+  const seconds = Math.floor(diff / 1000);
+  const minutes = Math.floor(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+  const weeks = Math.floor(days / 7);
+  const months = Math.floor(days / 30);
+  const years = Math.floor(days / 365);
+
+  const units = [
+    { name: "year", value: years },
+    { name: "month", value: months },
+    { name: "week", value: weeks },
+    { name: "day", value: days },
+    { name: "hour", value: hours },
+    { name: "minute", value: minutes },
+    { name: "second", value: seconds },
+  ];
+
+  const largestUnit = units.find((u) => u.value >= 1) ?? units.at(-1);
+
+  const generalUnit = {
+    value: largestUnit.value,
+    name: largestUnit.name
+  };
+
+  return {
+    seconds,
+    minutes,
+    hours,
+    days,
+    weeks,
+    months,
+    years,
+    generalUnit
+  }
+}
+
+/**
+ * Checks if a string is composed of just whitespace.
+ * @param {string} str - The string to check.
+ * @param {string} [message] - Optional string to return if the function evaluates to true.
+ * @returns {boolean} True if the string is whitespace only, false otherwise.
+*/
+export function whitespaceOnly(str, message) {
+  const result = str == null || str.trim().length === 0;
+  return (message && result) ? message : result;
+}
