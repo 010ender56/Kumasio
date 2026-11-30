@@ -25,7 +25,7 @@
 
 .method-btn.active {
     background-color: var(--accent);
-    color: var(--foreground);
+    color: var(--bg);
 }
 
 .import-section {
@@ -43,18 +43,18 @@
     border-radius: 8px;
     border: 1px solid var(--border);
     background-color: var(--card);
-    color: var(--foreground);
+    color: var(--text);
     font-family: lora, sans-serif;
     resize: vertical;
 }
 
 .drop-zone {
-    border: 2px dashed var(--border);
+    border: 1px dashed var(--border-main);
     border-radius: 12px;
     padding: 3rem 2rem;
     text-align: center;
     background-color: var(--card);
-    color: var(--muted-foreground);
+    color: var(--text-muted);
     transition: all 0.2s ease;
     display: flex;
     flex-direction: column;
@@ -64,8 +64,8 @@
 
 .drop-zone.drag-over {
     border-color: var(--accent);
-    background-color: rgba(var(--accent-rgb), 0.1);
-    color: var(--foreground);
+    background-color: var(--card);
+    color: var(--text);
 }
 
 .import-actions {
