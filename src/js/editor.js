@@ -604,8 +604,12 @@ document.addEventListener("DOMContentLoaded", async () => {
       await saveState();
     }
 
-    if (!state.sets[state.currentSet].questions?.length) {
-      state.sets[state.currentSet].questions = [createQuestion(state.sets[state.currentSet].type === "flashcards" ? "flashcard" : "multiple-choice")];
+    if (Object.hasOwn(state.sets, state.currentSet) && !state.sets[state.currentSet].questions?.length) {
+      state.sets[state.currentSet].questions = [
+        createQuestion(
+          state.sets[state.currentSet].type === "flashcards" ? "flashcard" : "multiple-choice",
+        ),
+      ];
       await saveState();
     }
 
