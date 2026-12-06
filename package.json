@@ -19,7 +19,7 @@
     "chart.js": "^4.6.2",
     "chartjs-plugin-datalabels": "^2.2.0",
     "localforage": "^1.10.0",
-    "lucide": "^1.77.0",
+    "lucide": "^1.86.0",
     "papaparse": "^5.7.1"
   },
   "devDependencies": {
